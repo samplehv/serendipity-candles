@@ -17,7 +17,8 @@ all('.iglink').forEach(a => a.href = SHOP.instagram);
 all('.fblink').forEach(a => a.href = SHOP.facebook);
 
 // ---------- pictures: the lit photo sits over the unlit one ----------
-const pic = (c, extra = '') => `<span class="ph ${extra}"><img src="img/${c.id}-cold.webp" alt="${esc(c.name)} candle" width="800" height="1000" loading="lazy"><img class="lit" src="img/${c.id}-lit.webp" alt="" width="800" height="1000" loading="lazy"></span>`;
+const small3 = (c, m, big) => ` srcset="img/${c.id}-${m}-s.webp 600w, img/${c.id}-${m}.webp 800w" sizes="${big ? '100vw' : '(max-width:900px) 46vw, 40vw'}"`;
+const pic = (c, extra = '') => `<span class="ph ${extra}"><img src="img/${c.id}-cold.webp"${small3(c, "cold", extra)} alt="${esc(c.name)} candle" width="800" height="1000" loading="lazy"><img class="lit" src="img/${c.id}-lit.webp"${small3(c, "lit", extra)} alt="" width="800" height="1000" loading="lazy"></span>`;
 const card = c => `<a class="card" href="#candle-${c.id}">${pic(c)}<span class="nm">${esc(c.name)}</span><span class="ln">${esc(c.line)}</span><span class="pr">${esc(c.price || 'Price on WhatsApp')}</span></a>`;
 const seen = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) e.target.classList.add('in'); }), { rootMargin: '0px 0px -8% 0px' }) : null;
 const lighter = seen && touch ? new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('on', e.isIntersecting)), { rootMargin: '-30% 0px -30% 0px' }) : null;
@@ -198,15 +199,15 @@ if (!calm && seen) {
 
 // ---------- phone and desktop preview (for reviewing the design, remove before launch) ----------
 const small = () => innerWidth < 900;
-const label = () => { $('device').hidden = inPreview; $('device').textContent = small() ? 'Desktop view' : 'Phone view'; };
+const label = () => { const home = small() ? $('menu') : document.body; if ($('device').parentNode !== home) home.append($('device')); $('device').hidden = inPreview; $('device').textContent = small() ? 'Desktop view' : 'Phone view'; };
 const fit = () => { const f = $('frame').firstElementChild; if (!f) return; const big = $('frame').classList.contains('wide'); if (big) { const k = innerWidth / 1280; f.style.cssText = `width:1280px;height:${(innerHeight - 60) / k}px;transform:scale(${k})`; } else f.style.cssText = ''; };
 const preview = on => {
   $('stagep').hidden = !on; document.body.classList.toggle('previewing', on); $('frame').textContent = '';
-  if (!on) { $('device').focus(); return; }
+  if (!on) { (small() ? $('menubtn') : $('device')).focus(); return; }
   const wide = small(), f = document.createElement('iframe'); f.name = 'sd-preview'; f.title = wide ? 'Desktop view' : 'Phone view'; f.src = 'preview.html' + (location.hash || '#home');
   $('frame').classList.toggle('wide', wide); $('pvname').textContent = f.title; $('pvx').textContent = wide ? 'Back to phone view' : 'Back to desktop view'; $('frame').append(f); fit(); $('pvx').focus();
 };
-$('device').onclick = () => preview(true); $('pvx').onclick = () => preview(false); addEventListener('resize', () => { label(); fit(); }); label();
+$('device').onclick = () => { menu(false); preview(true); }; $('pvx').onclick = () => preview(false); addEventListener('resize', () => { label(); fit(); }); label();
 addEventListener('keydown', e => { if (e.key === 'Escape') { shut(); closeBag(); menu(false); if (!$('stagep').hidden) preview(false); } });
 
 show(true); watch(document);

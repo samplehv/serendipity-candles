@@ -85,7 +85,8 @@ const turn=(dt,rm)=>{if(u<1){u=rm?1:Math.min(1,u+dt/2.3);if(u>.36&&copy.classLis
  bars[cur].firstChild.style.setProperty('--p',rm||paused?1:Math.min(1,held/HOLD))};
 let fy0=0;
 const shown=()=>stage.clientWidth>0;
-const size=()=>{if(!shown())return;vw=stage.clientWidth;vh=stage.clientHeight;const q=Math.min(devicePixelRatio||1,1.5);
+let was='';
+const size=()=>{if(!shown())return;const now=[stage.clientWidth,stage.clientHeight,candle.offsetHeight,devicePixelRatio].join();if(now===was)return;was=now;vw=stage.clientWidth;vh=stage.clientHeight;const q=Math.min(devicePixelRatio||1,1.5);
  wax.cv.width=Math.round(vw*q);wax.cv.height=Math.round(vh*q);if(F){const z=Math.min((devicePixelRatio||1)*1.5,2.5);F.cv.width=Math.round(F.cv.offsetWidth*z);F.cv.height=Math.round(F.cv.offsetHeight*z)}
  const c=candle.getBoundingClientRect(),h=hero.getBoundingClientRect();fx=c.left-h.left+c.width*.516;fy=c.top-h.top+c.height*(1-.748-.29);fh=c.height;fy0=c.top-h.top+c.height*.02;box0.style.setProperty('--fh',fh+'px');stage.style.setProperty('--fx',(c.left-h.left+c.width*.516)+'px');pose()};
 if(F){const im=new Image();im.onload=()=>{const{gl,u}=F;gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.LUMINANCE,gl.LUMINANCE,gl.UNSIGNED_BYTE,im);for(const[k,v]of[[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR]])gl.texParameteri(gl.TEXTURE_2D,k,v);gl.uniform1i(u.S,0);ready=true};im.src='img/flame.png'}
@@ -108,13 +109,19 @@ const draw=(now,dt)=>{const s=now/1000,rm=still.matches;if(forced===null)turn(dt
  const up=clamp(sc,0,1.12);hero.style.transform=front.style.transform=`translate3d(0,${-up*100}%,0)`;$('line').style.transform=`translate3d(0,${(1-clamp(sc,0,1))*88}%,0)`;
  lean+=(aim-lean)*Math.min(1,dt*3);
  if(F&&ready&&sc<1){const{gl,u,cv}=F;gl.viewport(0,0,cv.width,cv.height);gl.uniform2f(u.r,cv.width,cv.height);gl.uniform1f(u.t,rm?2:s);gl.uniform1f(u.g,g);gl.uniform1f(u.lean,lean);gl.uniform1f(u.out_,on?1:ease(0,.6,g));gl.drawArrays(gl.TRIANGLES,0,3)}
- if(wax.ready()&&box.bottom>0)wax.draw(vw,vh,rm?0:s,sc,LIP-up+1.75*ease(1.12,2.15,sc),vw<760?.5:.71,lit,sc>.98,foot)};
+ // the section after the pour rises over the stage, showing only where the wax has already covered it
+ const nx=$('after'),lipY=LIP-up+1.75*ease(1.12,2.15,sc);if(!rm&&box.bottom>0){const z=vh*Math.max(vw<760?.80:1,vw/vh/2.38),top=nx.getBoundingClientRect().top;if(sc>2.13){if(nx.style.clipPath)nx.style.clipPath=''}else nx.style.clipPath=`inset(0 0 calc(100% - ${Math.max(0,lipY*vh-.066*z-top).toFixed(1)}px) 0)`}else if(nx.style.clipPath)nx.style.clipPath='';
+ if(wax.ready()&&box.bottom>0)wax.draw(vw,vh,rm?0:s,sc,lipY,vw<760?.5:.71,lit,sc>.98,foot)};
 mark();
-document.body.classList.add('intro');window.heroSize=()=>{size();sc=-1};window.heroSkip=()=>{I=9;document.body.classList.add('go')};size();addEventListener('resize',size);
+document.body.classList.add('intro');window.heroSize=()=>{was='';size();sc=-1};window.heroSkip=()=>{I=9;document.body.classList.add('go')};size();addEventListener('resize',size);
 stage.addEventListener('pointermove',e=>{const c=candle.getBoundingClientRect(),d=(e.clientX-c.left-c.width/2)/vh;aim=-Math.sign(d)*clamp(.42-Math.abs(d),0,.42)*2.4});stage.addEventListener('pointerleave',()=>aim=0);
 $('hpause').addEventListener('click',()=>{paused=!paused;$('hpause').textContent=paused?'Play':'Pause'});
 {let x=null;hero.addEventListener('touchstart',e=>x=e.touches[0].clientX,{passive:true});hero.addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-x;if(Math.abs(d)>60&&u>=1){next=(cur+(d<0?1:SET.length-1))%SET.length;held=0}})}
 sw.addEventListener('click',()=>{on=!on;sw.textContent=on?'Blow it out':'Light the candle'});
-const loop=n=>{const dt=Math.min(.05,(n-last)/1000||.016);last=n;if(shown())draw(n,dt);requestAnimationFrame(loop)};
-if(location.hash==='#still'){window.shot=(t,G,s,i=9,a=0,b=a,v=1)=>{born=.0001;cur=a;to=b;u=v;words(v>.36?b:a);mark();I=i;g=G;forced=s;size();draw(t*1000,0);}}else requestAnimationFrame(loop);
+// phones: full speed while something moves, half speed while the candle only flickers, nothing once the hero is out of sight
+let skip=false,seenY=-1;
+const loop=n=>{requestAnimationFrame(loop);const gone=pour.getBoundingClientRect().bottom<-80;if(!shown()||gone&&born&&I>5){last=n;return}
+ const idle=vw<900&&I>5&&u>=1&&scrollY===seenY&&Math.abs(sc-clamp(-pour.getBoundingClientRect().top/vh*2.05,0,2.3))<.002;seenY=scrollY;if(idle&&(skip=!skip))return;
+ const dt=Math.min(.05,(n-last)/1000||.016);last=n;draw(n,dt)};
+if(location.hash==='#still'){window.shot=(t,G,s,i=9,a=0,b=a,v=1)=>{was='';born=.0001;cur=a;to=b;u=v;words(v>.36?b:a);mark();I=i;g=G;forced=s;size();draw(t*1000,0);}}else requestAnimationFrame(loop);
 }

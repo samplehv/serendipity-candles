@@ -17,4 +17,4 @@ Then open http://localhost:8000
 ## Before launch
 
 - Remove the `noindex` line near the top of `index.html` and `preview.html` so Google can list the site.
-- Remove the "Phone view" button.
+- Remove the "Phone view" button (inside the menu on phones).
