@@ -109,9 +109,7 @@ const draw=(now,dt)=>{const s=now/1000,rm=still.matches;if(forced===null)turn(dt
  const up=clamp(sc,0,1.12);hero.style.transform=front.style.transform=`translate3d(0,${-up*100}%,0)`;$('line').style.transform=`translate3d(0,${(1-clamp(sc,0,1))*88}%,0)`;
  lean+=(aim-lean)*Math.min(1,dt*3);
  if(F&&ready&&sc<1){const{gl,u,cv}=F;gl.viewport(0,0,cv.width,cv.height);gl.uniform2f(u.r,cv.width,cv.height);gl.uniform1f(u.t,rm?2:s);gl.uniform1f(u.g,g);gl.uniform1f(u.lean,lean);gl.uniform1f(u.out_,on?1:ease(0,.6,g));gl.drawArrays(gl.TRIANGLES,0,3)}
- // the section after the pour rises over the stage, showing only where the wax has already covered it
- const nx=$('after'),lipY=LIP-up+1.75*ease(1.12,2.15,sc);if(!rm&&box.bottom>0){const z=vh*Math.max(vw<760?.80:1,vw/vh/2.38),top=nx.getBoundingClientRect().top;if(sc>2.13){if(nx.style.clipPath)nx.style.clipPath=''}else nx.style.clipPath=`inset(0 0 calc(100% - ${Math.max(0,lipY*vh-.066*z-top).toFixed(1)}px) 0)`}else if(nx.style.clipPath)nx.style.clipPath='';
- if(wax.ready()&&box.bottom>0)wax.draw(vw,vh,rm?0:s,sc,lipY,vw<760?.5:.71,lit,sc>.98,foot)};
+if(wax.ready()&&box.bottom>0)wax.draw(vw,vh,rm?0:s,sc,LIP-up+1.75*ease(1.12,2.15,sc),vw<760?.5:.71,lit,sc>.98,foot)};
 mark();
 document.body.classList.add('intro');window.heroSize=()=>{was='';size();sc=-1};window.heroSkip=()=>{I=9;document.body.classList.add('go')};size();addEventListener('resize',size);
 stage.addEventListener('pointermove',e=>{const c=candle.getBoundingClientRect(),d=(e.clientX-c.left-c.width/2)/vh;aim=-Math.sign(d)*clamp(.42-Math.abs(d),0,.42)*2.4});stage.addEventListener('pointerleave',()=>aim=0);
