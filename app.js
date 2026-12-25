@@ -176,7 +176,7 @@ const show = first => {
 };
 const menu = on => { $('menu').hidden = !on; $('menubtn').textContent = on ? 'Close' : 'Menu'; $('menubtn').setAttribute('aria-expanded', on); document.body.classList.toggle('menuopen', on); };
 $('menubtn').onclick = () => menu($('menu').hidden); $('menu').addEventListener('click', e => { if (e.target.closest('a')) menu(false); });
-const bar = () => { const b = document.body.dataset.page === 'candle' && $('add') && $('add').getBoundingClientRect().bottom < 0; $('buybar').hidden = !b; document.body.classList.toggle('buying', !!b); const p = $('pour'); document.body.classList.toggle('solid', document.body.dataset.page === 'home' ? scrollY > (p.offsetHeight - innerHeight) * .4 : document.body.dataset.page === 'candle' || scrollY > 60); };
+const bar = () => { const b = document.body.dataset.page === 'candle' && $('add') && $('add').getBoundingClientRect().bottom < 0; $('buybar').hidden = !b; document.body.classList.toggle('buying', !!b); const p = $('pour'); document.body.classList.toggle('solid', document.body.dataset.page === 'home' ? scrollY > (p.offsetHeight - innerHeight) * .32 : document.body.dataset.page === 'candle' || scrollY > 60); };
 addEventListener('scroll', bar, { passive: true }); addEventListener('hashchange', () => show(false));
 document.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (a && a.getAttribute('href') === (location.hash || '#home')) { e.preventDefault(); menu(false); closeBag(); scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); } });
 
