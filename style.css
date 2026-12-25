@@ -228,3 +228,5 @@ header{padding-top:max(12px,env(safe-area-inset-top));padding-bottom:10px}.logo 
 /* phones on their side */
 @media(max-height:500px) and (orientation:landscape){header{padding-block:8px}.logo img{width:50px}.copy{top:auto;bottom:26%;width:56vw;display:block}h1{font-size:clamp(30px,12svh,50px)}.copy p{margin:18px 0 12px;font-size:17px;line-height:24px}.turns{display:none}.btn{min-height:44px}.line h2{font-size:clamp(34px,15svh,64px)}}
 @media(min-width:601px) and (max-width:900px){.feature .card:nth-child(n){grid-column:span 6;margin-top:0}.feature .card:nth-child(n) img{aspect-ratio:4/5}.gift2,.order{grid-template-columns:1fr 1fr}.gifthero .full,.storyhero .full{height:max(100svh,480px)}}
+.feature+.mid .btn{min-height:clamp(68px,6vw,92px);padding:0 clamp(40px,5vw,84px);font-size:clamp(22px,1.9vw,30px);line-height:1.2}
+@media(max-width:600px){.feature+.mid .btn{width:100%}}
