@@ -105,11 +105,13 @@ const draw=(now,dt)=>{const s=now/1000,rm=still.matches;if(forced===null)turn(dt
  const flick=rm?1:1-.045*(Math.sin(s*7.3)*.5+Math.sin(s*12.7+1)*.3+Math.sin(s*3.1)*.4);
  lit=ready?ease(.12,.9,g)*ease(2.9,4.6,I)*flick:1;stage.style.setProperty('--lit',lit.toFixed(3));stage.style.setProperty('--day',Math.max(lit,ease(.25,.9,sc)).toFixed(3));
  if(I>3.7)document.body.classList.add('go');
- const box=pour.getBoundingClientRect(),want=forced??(rm?0:clamp(-box.top/vh*2.05,0,2.3));sc=sc<0||forced!==null||rm?want:sc+(want-sc)*Math.min(1,dt*9);
+ const box=pour.getBoundingClientRect(),want=forced??(rm?0:clamp(-box.top/vh*1.64,0,2.3));sc=sc<0||forced!==null||rm?want:sc+(want-sc)*Math.min(1,dt*9);
  const up=clamp(sc,0,1.12);hero.style.transform=front.style.transform=`translate3d(0,${-up*100}%,0)`;$('line').style.transform=`translate3d(0,${(1-clamp(sc,0,1))*88}%,0)`;
  lean+=(aim-lean)*Math.min(1,dt*3);
  if(F&&ready&&sc<1){const{gl,u,cv}=F;gl.viewport(0,0,cv.width,cv.height);gl.uniform2f(u.r,cv.width,cv.height);gl.uniform1f(u.t,rm?2:s);gl.uniform1f(u.g,g);gl.uniform1f(u.lean,lean);gl.uniform1f(u.out_,on?1:ease(0,.6,g));gl.drawArrays(gl.TRIANGLES,0,3)}
-if(wax.ready()&&box.bottom>0)wax.draw(vw,vh,rm?0:s,sc,LIP-up+1.75*ease(1.12,2.15,sc),vw<760?.5:.71,lit,sc>.98,foot)};
+ // the section after the pour rises over the stage, showing only where the wax has already covered it
+ const nx=$('after'),lipY=LIP-up+1.75*ease(1.12,2.15,sc);if(!rm&&box.bottom>0){const z=vh*Math.max(vw<760?.80:1,vw/vh/2.38),top=nx.getBoundingClientRect().top;if(sc>2.13){if(nx.style.clipPath)nx.style.clipPath=''}else nx.style.clipPath=`inset(0 0 calc(100% - ${Math.max(0,lipY*vh-.066*z-top).toFixed(1)}px) 0)`}else if(nx.style.clipPath)nx.style.clipPath='';
+ if(wax.ready()&&box.bottom>0)wax.draw(vw,vh,rm?0:s,sc,lipY,vw<760?.5:.71,lit,sc>.98,foot)};
 mark();
 document.body.classList.add('intro');window.heroSize=()=>{was='';size();sc=-1};window.heroSkip=()=>{I=9;document.body.classList.add('go')};size();addEventListener('resize',size);
 stage.addEventListener('pointermove',e=>{const c=candle.getBoundingClientRect(),d=(e.clientX-c.left-c.width/2)/vh;aim=-Math.sign(d)*clamp(.42-Math.abs(d),0,.42)*2.4});stage.addEventListener('pointerleave',()=>aim=0);
@@ -119,7 +121,7 @@ sw.addEventListener('click',()=>{on=!on;sw.textContent=on?'Blow it out':'Light t
 // phones: full speed while something moves, half speed while the candle only flickers, nothing once the hero is out of sight
 let skip=false,seenY=-1;
 const loop=n=>{requestAnimationFrame(loop);const gone=pour.getBoundingClientRect().bottom<-80;if(!shown()||gone&&born&&I>5){last=n;return}
- const idle=vw<900&&I>5&&u>=1&&scrollY===seenY&&Math.abs(sc-clamp(-pour.getBoundingClientRect().top/vh*2.05,0,2.3))<.002;seenY=scrollY;if(idle&&(skip=!skip))return;
+ const idle=vw<900&&I>5&&u>=1&&scrollY===seenY&&Math.abs(sc-clamp(-pour.getBoundingClientRect().top/vh*1.64,0,2.3))<.002;seenY=scrollY;if(idle&&(skip=!skip))return;
  const dt=Math.min(.05,(n-last)/1000||.016);last=n;draw(n,dt)};
 if(location.hash==='#still'){window.shot=(t,G,s,i=9,a=0,b=a,v=1)=>{was='';born=.0001;cur=a;to=b;u=v;words(v>.36?b:a);mark();I=i;g=G;forced=s;size();draw(t*1000,0);}}else requestAnimationFrame(loop);
 }
